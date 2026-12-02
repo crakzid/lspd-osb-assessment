@@ -10,34 +10,51 @@ const headers = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json"
 };
-const reply = (statusCode, body) => ({ statusCode, headers, body: JSON.stringify(body) });
+// Netlify Functions (v2) must return a standard Response object.
+const reply = (status, body) => Response.json(body, { status, headers });
+
+// Error carrying an explicit HTTP status, so the catch block can answer with the right code.
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
 const db = () => {
-  if (!URL || !SERVICE) throw new Error("Server configuration is incomplete.");
+  if (!URL || !SERVICE) throw new HttpError(500, "Server configuration is incomplete.");
   return createClient(URL, SERVICE, { auth: { persistSession: false } });
 };
 const safeText = (v, max=180) => String(v ?? "").trim().slice(0,max);
 
-async function adminClient(event) {
-  const token = (event.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  if (!token) throw new Error("Admin login required.");
+async function adminClient(req) {
+  const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!token) throw new HttpError(401, "Admin login required.");
   const supabase = db();
   const { data: { user }, error } = await supabase.auth.getUser(token);
-  if (error || !user) throw new Error("Invalid or expired admin session.");
+  if (error || !user) throw new HttpError(401, "Invalid or expired admin session.");
   const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
-  if (role?.role !== "admin") throw new Error("Admin permission required.");
+  if (role?.role !== "admin") throw new HttpError(403, "Admin permission required.");
   return supabase;
 }
 
-export default async (event) => {
-  if (event.httpMethod === "OPTIONS") return { statusCode: 204, headers };
-  if (event.httpMethod !== "POST") return reply(405, { error: "Method not allowed." });
+export default async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
+  if (req.method !== "POST") return reply(405, { error: "Method not allowed." });
   try {
-    const body = JSON.parse(event.body || "{}");
+    let body;
+    try {
+      const raw = await req.text();
+      body = JSON.parse(raw || "{}");
+    } catch {
+      return reply(400, { error: "Invalid JSON request body." });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return reply(400, { error: "Invalid request body." });
     const action = safeText(body.action, 50);
     const supabase = db();
 
     if (action === "public_config") {
-      if (!URL || !PUBLISHABLE) throw new Error("Public Supabase configuration is incomplete.");
+      if (!URL || !PUBLISHABLE) throw new HttpError(500, "Public Supabase configuration is incomplete.");
       return reply(200, { url: URL, publishable_key: PUBLISHABLE });
     }
 
@@ -106,7 +123,7 @@ export default async (event) => {
       return reply(200,{score,correct,total,passed:passed && !timedOut && !integrityViolation,timed_out:timedOut,integrity_violation:integrityViolation});
     }
 
-    const admin = await adminClient(event);
+    const admin = await adminClient(req);
 
     if (action === "admin_settings_get") {
       const {data,error}=await admin.from("assessments").select("*").order("created_at",{ascending:false}).limit(1);
@@ -182,6 +199,8 @@ export default async (event) => {
     }
     return reply(400,{error:"Unknown action."});
   } catch (err) {
-    return reply(400,{error:err.message || "Request failed."});
+    const status = Number.isInteger(err?.status) && err.status >= 400 && err.status <= 599 ? err.status : 400;
+    if (status >= 500) console.error("API error:", err);
+    return reply(status, { error: err?.message || "Request failed." });
   }
 };
