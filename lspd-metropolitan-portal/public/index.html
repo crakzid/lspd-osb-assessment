@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LSPD | Office of Special Operations Bureau Assessment</title>
+<style>
+:root{--navy:#101d30;--navy2:#172a43;--gold:#c6a66b;--paper:#f3f5f8;--ink:#172334;--muted:#66758a;--line:#dbe1e8;--red:#9e3434}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{background:var(--navy);color:white;border-bottom:4px solid var(--gold);padding:18px max(22px,calc((100vw - 1120px)/2));display:flex;align-items:center;gap:14px}
+.crest{width:48px;height:48px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--gold);font-size:13px}
+.brand b{display:block;letter-spacing:.12em;font-size:14px}.brand span{font-size:12px;color:#c3cedb;letter-spacing:.16em}
+main{max-width:1120px;margin:34px auto;padding:0 20px}.hero{background:linear-gradient(120deg,var(--navy),var(--navy2));color:white;padding:28px;border-radius:10px;box-shadow:0 8px 24px #15243a18}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.2em;font-weight:800}.hero h1{margin:8px 0;font-size:clamp(25px,4vw,36px)}.hero p{color:#d2dce8;margin:0;max-width:680px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:20px}.panel{background:white;border:1px solid var(--line);border-radius:10px;padding:22px;box-shadow:0 3px 12px #10243a08}.panel h2{margin:0 0 14px;font-size:18px}.muted{color:var(--muted);font-size:13px}
+label{display:block;font-weight:650;font-size:13px;margin:12px 0 5px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd4df;border-radius:6px;font:inherit;background:white;color:var(--ink)}textarea{min-height:76px;resize:vertical}
+button{border:0;border-radius:6px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--navy);color:white}button.secondary{background:#e9edf2;color:var(--navy)}button.danger{background:#8e3333}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.hidden{display:none!important}.notice{padding:11px 13px;background:#eef3f8;border-left:3px solid var(--gold);font-size:13px;margin:14px 0}.error{color:var(--red);font-size:13px;margin-top:10px}.success{color:#246a46;font-weight:700}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button{background:#e5eaf0;color:var(--navy)}.tabs button.active{background:var(--navy);color:white}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.qcard{padding:18px;border:1px solid var(--line);border-radius:8px;margin:12px 0;background:white}.option{display:flex;gap:10px;padding:9px;border:1px solid var(--line);border-radius:6px;margin:7px 0;cursor:pointer}.option input{width:auto}
+.timer{font-size:20px;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums}.footer{text-align:center;color:var(--muted);font-size:12px;margin:32px 0}
+@media(max-width:600px){header{padding:14px 18px}main{margin:20px auto}.hero{padding:22px}.panel{padding:17px}table{display:block;overflow:auto}}
+</style>
+</head>
+<body>
+<header><div class="crest">LSPD</div><div class="brand"><b>LOS SANTOS POLICE DEPARTMENT</b><span>OFFICE OF SPECIAL OPERATIONS BUREAU • ASSESSMENT PORTAL</span></div></header>
+<main>
+<section class="hero"><div class="eyebrow">OFFICIAL PERSONNEL ASSESSMENT</div><h1>LSPD Office of Special Operations Bureau Assessment</h1><p>Official assessment portal for Metropolitan Division, Air Support Division, and Detective Bureau personnel. Candidates must follow all examination instructions and complete the assessment independently.</p></section>
+
+<section id="home" class="grid">
+ <div class="panel"><h2>Candidate Examination</h2><p class="muted">Enter your personnel details and examination access code to begin.</p>
+  <label>Full name</label><input id="candidateName" autocomplete="name" placeholder="Enter your full name">
+  <label>Callsign</label><input id="candidateCallsign" placeholder="e.g. METRO-21">
+  <label>Division / Unit</label><select id="candidatePlatoon"><option value="B-Platoon">B-Platoon</option><option value="D-Platoon">D-Platoon</option><option value="ASD">Air Support Division (ASD)</option><option value="Detective Bureau">Detective Bureau</option></select>
+  <label>Examination code</label><input id="candidateCode" type="password" placeholder="Enter access code">
+  <div class="actions"><button id="startBtn">Begin Assessment</button></div><div id="candidateError" class="error"></div>
+ </div>
+ <div class="panel"><h2>Command / Admin Access</h2><p class="muted">Authorized personnel only. Sign in to manage the assessment, question bank, and candidate results.</p>
+  <label>Admin email</label><input id="adminEmail" type="email" autocomplete="username" placeholder="Admin email">
+  <label>Password</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Admin password">
+  <div class="actions"><button id="loginBtn">Admin Login</button></div><div id="loginError" class="error"></div>
+ </div>
+</section>
+
+<section id="exam" class="hidden">
+ <div class="topline"><div><div class="eyebrow">CANDIDATE EXAMINATION</div><h2 id="examTitle">Assessment</h2><div class="muted" id="candidateMeta"></div></div><div class="timer" id="timer">30:00</div></div>
+ <div class="notice">Do not refresh, leave this page, or exit fullscreen during the examination. Leaving the page or exiting fullscreen will automatically submit the attempt as failed where the browser reports the event.</div>
+ <div id="questionList"></div><div class="actions"><button id="submitBtn">Submit Assessment</button></div><div id="examError" class="error"></div>
+</section>
+
+<section id="result" class="hidden panel">
+ <div class="eyebrow">ASSESSMENT RESULT</div><h2 id="resultHeading">Assessment submitted</h2><div id="resultBody"></div>
+ <div class="actions"><button class="secondary" onclick="window.print()">Print / Save Result</button><button onclick="location.reload()">Return to Portal</button></div>
+ <p class="muted">Please capture this result and forward it to the Metropolitan Command Team as instructed.</p>
+</section>
+
+<section id="admin" class="hidden">
+ <div class="topline"><div><div class="eyebrow">COMMAND ACCESS</div><h2>Assessment Administration</h2><div class="muted">Manage exam configuration, question bank, and candidate records.</div></div><button class="secondary" id="logoutBtn">Sign out</button></div>
+ <div class="tabs"><button class="active" data-tab="settings">Settings</button><button data-tab="questions">Question Editor</button><button data-tab="results">Results</button></div>
+ <div id="tab-settings" class="panel">
+  <h2>Assessment Configuration</h2><label>Assessment title</label><input id="setTitle">
+  <label>Examination access code</label><input id="setCode" placeholder="Set candidate access code">
+  <div class="grid"><div><label>Duration (minutes)</label><input id="setDuration" type="number" min="1" max="240"></div><div><label>Passing grade (%)</label><input id="setPass" type="number" min="0" max="100"></div></div>
+  <label><input id="setPublished" type="checkbox" style="width:auto"> Publish assessment (allow candidates to begin)</label>
+  <div class="actions"><button id="saveSettings">Save Configuration</button></div><div id="settingsMsg" class="muted"></div>
+ </div>
+ <div id="tab-questions" class="panel hidden">
+  <div class="topline"><h2>Question Editor</h2><button id="newQuestion" class="secondary">+ Add question</button></div>
+  <div id="questionEditor"></div><div id="questionTable"></div>
+ </div>
+ <div id="tab-results" class="panel hidden"><div class="topline"><h2>Candidate Results</h2><button id="refreshResults" class="secondary">Refresh</button></div><div id="resultsTable"></div></div>
+</section>
+<div class="footer">LOS SANTOS POLICE DEPARTMENT • OFFICE OF SPECIAL OPERATIONS BUREAU<br>AUTHORIZED ASSESSMENT SYSTEM</div>
+</main>
+<script type="module" src="/app.js"></script>
+</body></html>
